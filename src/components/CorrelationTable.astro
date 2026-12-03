@@ -1,6 +1,10 @@
 ---
-import { correlations } from '../lib/data'
+import { correlations as defaultRows, type CorrelationRow } from '../lib/data'
 import { fmt } from '../lib/format'
+interface Props {
+  rows?: CorrelationRow[]
+}
+const { rows: correlations = defaultRows } = Astro.props
 
 const bar = (r: number) => `left: ${r >= 0 ? 50 : 50 + r * 50}%; width: ${Math.abs(r) * 50}%`
 ---

@@ -1,0 +1,288 @@
+.vote-comparison {
+  display: grid;
+  gap: var(--gap-xl);
+  min-width: 0;
+}
+.vote-comparison section {
+  min-width: 0;
+}
+.vote-comparison h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: 500;
+  margin: 0 0 1rem;
+}
+.vote-comparison p {
+  max-width: 76ch;
+}
+.vote-intro p {
+  margin-bottom: 0;
+}
+.vote-comparison button,
+.vote-comparison input,
+.vote-comparison select {
+  font: inherit;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+  padding: 0.55rem 0.7rem;
+}
+.vote-comparison button {
+  cursor: pointer;
+}
+.vote-comparison button:hover {
+  background: var(--grid);
+}
+.vote-comparison button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.vote-comparison input,
+.vote-comparison select {
+  width: 100%;
+  min-width: 0;
+}
+.vote-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.vote-heading .note {
+  margin: 0;
+}
+.vote-heading h2 {
+  margin: 0.25rem 0 0;
+}
+.vote-national-grid,
+.vote-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+.vote-person {
+  --person-color: var(--fg);
+  min-width: 0;
+}
+.vote-person[data-candidate='13'] {
+  --person-color: var(--lula);
+}
+.vote-person[data-candidate='22'] {
+  --person-color: var(--flavio);
+}
+.vote-person h3 {
+  font-size: 1rem;
+  margin: 0 0 0.8rem;
+  color: var(--person-color);
+}
+.vote-national-grid .vote-person {
+  border-left: 3px solid var(--person-color);
+  padding-left: 1rem;
+}
+.vote-totals {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.vote-totals strong {
+  font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+  font-weight: 500;
+}
+.vote-delta {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.vote-delta[data-direction='same'] {
+  color: var(--fg);
+}
+.vote-person > .vote-delta {
+  margin: 0.5rem 0 0;
+}
+.vote-selected {
+  background: var(--panel);
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.vote-detail-grid {
+  margin-top: 1.5rem;
+}
+.vote-bar-row {
+  display: grid;
+  grid-template-columns: 4rem 1fr 6rem;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.6rem 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+}
+.vote-bar-row strong {
+  text-align: right;
+  font-weight: 500;
+}
+.vote-bar-track {
+  height: 12px;
+  background: var(--grid);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.vote-bar-fill {
+  height: 100%;
+  background: var(--person-color);
+  min-width: 0;
+}
+.vote-bar-row:first-of-type .vote-bar-fill {
+  opacity: 0.45;
+}
+.vote-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: var(--text-caption);
+}
+.vote-filters {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.vote-filters label {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  font-size: var(--text-caption);
+}
+.vote-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.2rem 0;
+}
+.vote-summary button {
+  font-size: 0.9rem;
+}
+.vote-summary button[aria-pressed='true'] {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.vote-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border-top: 1px solid var(--line);
+}
+.vote-scroll-hint {
+  display: none;
+}
+.vote-cell-percent {
+  display: block;
+  font-weight: 400;
+  font-size: 0.75rem;
+  margin-top: 0.2rem;
+}
+.vote-comparison .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.vote-comparison table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.vote-comparison th,
+.vote-comparison td {
+  padding: 0.8rem 0.6rem;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.vote-comparison thead th {
+  font-weight: 500;
+  background: var(--bg);
+}
+.vote-comparison thead tr:first-child th[colspan] {
+  text-align: center;
+}
+.vote-comparison thead tr:first-child th[colspan='3'] {
+  border-bottom: 2px solid currentColor;
+}
+.vote-comparison table tr > :first-child {
+  text-align: left;
+}
+.vote-comparison tbody th {
+  white-space: normal;
+  max-width: 17rem;
+}
+.vote-comparison tbody button {
+  font-weight: 500;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.vote-comparison tbody button:hover {
+  text-decoration: underline;
+  background: transparent;
+}
+.vote-comparison tbody tr[aria-selected='true'] {
+  background: var(--grid);
+}
+.vote-comparison td:nth-child(4),
+.vote-comparison td:nth-child(7) {
+  background: color-mix(in srgb, var(--panel) 55%, transparent);
+}
+.vote-lula {
+  color: var(--lula);
+}
+.vote-flavio {
+  color: var(--flavio);
+}
+.vote-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.vote-method {
+  border-top: 1px solid var(--line);
+  padding-top: 2rem;
+  color: var(--fg-muted);
+  font-size: 0.9rem;
+}
+@media (max-width: 700px) {
+  .vote-scroll-hint {
+    display: block;
+  }
+  .vote-national-grid,
+  .vote-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .vote-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .vote-filters label:first-child {
+    grid-column: 1 / -1;
+  }
+  .vote-bar-row {
+    grid-template-columns: 3.5rem 1fr 5rem;
+  }
+}
+@media (max-width: 400px) {
+  .vote-filters {
+    grid-template-columns: 1fr;
+  }
+}

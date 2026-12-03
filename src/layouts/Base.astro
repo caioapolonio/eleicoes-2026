@@ -7,16 +7,20 @@ import SourcesFooter from '../components/SourcesFooter.astro'
 interface Props {
   title: string
   description: string
-  current: 'primeiro' | 'segundo'
+  current: 'primeiro' | 'segundo' | 'admin' | 'login'
 }
 
 const { title, description, current } = Astro.props
+const privatePage = current === 'admin' || current === 'login'
 const canonical = new URL(Astro.url.pathname, Astro.site)
-const image = new URL('/og.png', Astro.site)
+const image = new URL(
+  current === 'segundo' ? '/og-2t.png?v=20261203' : '/og.png?v=20261203',
+  Astro.site,
+)
 
 const tabs = [
   { id: 'primeiro', label: '1º turno', href: '/' },
-  { id: 'segundo', label: '2º turno', href: '/segundo-turno/', badge: 'ao vivo' },
+  { id: 'segundo', label: '2º turno', href: '/segundo-turno/' },
 ]
 ---
 
@@ -25,6 +29,7 @@ const tabs = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
+    {privatePage && <meta name="robots" content="noindex, nofollow" />}
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
@@ -47,20 +52,49 @@ const tabs = [
           {tabs.map((tab) => (
             <a class="turn" href={tab.href} aria-current={tab.id === current ? 'page' : undefined}>
               {tab.label}
-              {tab.badge && <span class="badge">{tab.badge}</span>}
             </a>
           ))}
         </div>
       </nav>
+      {current === 'admin' && (
+        <nav class="admin-nav" aria-label="Administração">
+          <a href="/admin/">Comparação entre turnos</a>
+          <form method="post" action="/admin/logout">
+            <button type="submit">Sair</button>
+          </form>
+        </nav>
+      )}
       <main class="content">
         <slot />
       </main>
-      <SourcesFooter live={current === 'segundo'} />
+      {!privatePage && <SourcesFooter round={current === 'segundo' ? 2 : 1} />}
     </div>
   </body>
 </html>
 
 <style>
+  .admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .admin-nav form {
+    margin-left: auto;
+  }
+  .admin-nav button {
+    cursor: pointer;
+    font: inherit;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--axis);
+    border-radius: 6px;
+    padding: 0.4rem 0.8rem;
+  }
   .turns {
     display: flex;
     flex-wrap: wrap;

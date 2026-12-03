@@ -1,0 +1,202 @@
+---
+import Base from '../../layouts/Base.astro'
+import '../../styles/vote-comparison.css'
+import { STATES } from '../../lib/tse'
+---
+
+<Base
+  title="Votos entre os turnos · Comparação municipal de 2026"
+  description="Quantos votos Lula e Flávio Bolsonaro ganharam ou perderam entre o primeiro e o segundo turno, por município e no exterior."
+  current="admin"
+>
+  <div id="vote-comparison" class="vote-comparison">
+    <header class="vote-intro">
+      <h1 class="page-title">De um turno ao outro</h1>
+      <p class="takeaway">
+        Os votos de Lula e Flávio em cada cidade. Quanto cada um tinha, quanto recebeu e o que
+        mudou.
+      </p>
+      <p class="note">
+        Totais iguais e variações são recortes para conferência. Por si só, não indicam erro na
+        votação.
+      </p>
+      <p id="vote-source-date" class="note" role="status">
+        Carregando o arquivo consolidado do TSE…
+      </p>
+    </header>
+
+    <section aria-labelledby="vote-national-title">
+      <h2 id="vote-national-title">No Brasil, com o exterior incluído</h2>
+      <div id="vote-national" class="vote-national-grid"></div>
+    </section>
+
+    <section class="vote-selected" aria-labelledby="vote-city-title">
+      <div class="vote-heading">
+        <div>
+          <p class="note">Abrangência em detalhe</p>
+          <h2 id="vote-city-title">Selecione uma cidade na tabela</h2>
+        </div>
+      </div>
+      <div id="vote-city-detail" class="vote-detail-grid"></div>
+      <p id="vote-city-status" class="note" role="status"></p>
+      <div id="vote-city-sources" class="vote-sources"></div>
+    </section>
+
+    <section aria-labelledby="vote-table-title">
+      <h2 id="vote-table-title">Compare cidades e estados</h2>
+      <div class="vote-filters">
+        <label for="vote-level">
+          Comparar por
+          <select id="vote-level">
+            <option value="city">Município ou localidade</option>
+            <option value="state">Estado ou exterior</option>
+          </select>
+        </label>
+        <label for="vote-search">
+          Buscar cidade
+          <input id="vote-search" type="search" placeholder="Nome do município ou localidade" />
+        </label>
+        <label for="vote-uf">
+          Abrangência
+          <select id="vote-uf">
+            <option value="br">Brasil</option>
+            <option value="all">Brasil e exterior</option>
+            <option value="zz">Exterior</option>
+            {Object.entries(STATES)
+              .sort((a, b) => a[1].name.localeCompare(b[1].name, 'pt-BR'))
+              .map(([uf, s]) => (
+                <option value={uf}>{s.name}</option>
+              ))}
+          </select>
+        </label>
+        <label for="vote-candidate">
+          Filtrar a variação de
+          <select id="vote-candidate">
+            <option value="22">Flávio Bolsonaro</option>
+            <option value="13">Lula</option>
+          </select>
+        </label>
+        <label for="vote-change">
+          Situação entre os turnos
+          <select id="vote-change">
+            <option value="all">Todas</option>
+            <option value="gain">Aumento de votos</option>
+            <option value="loss">Redução de votos</option>
+            <option value="same">Mesmo total nos dois turnos</option>
+            <option value="zero">Recebeu 0 votos no 2º turno</option>
+            <option value="missing">Dados incompletos</option>
+          </select>
+        </label>
+        <label for="vote-order">
+          Ordenar por
+          <select id="vote-order">
+            <option value="name">Nome da localidade</option>
+            <option value="asc">Menor variação em votos</option>
+            <option value="desc">Maior variação em votos</option>
+          </select>
+        </label>
+      </div>
+      <div id="vote-summary" class="vote-summary" aria-label="Resumo da variação nas cidades"></div>
+      <div class="vote-heading">
+        <p id="vote-count" class="note" role="status"></p>
+        <button id="vote-download" type="button" disabled>
+          Baixar CSV filtrado
+        </button>
+      </div>
+      <p class="note">
+        “Ganhou 0 votos” significa o mesmo total nos dois turnos. “Recebeu 0 votos” significa nenhum
+        voto no segundo.
+      </p>
+      <p class="vote-scroll-hint note">
+        Deslize a tabela para comparar as colunas dos dois candidatos.
+      </p>
+      <div
+        class="vote-table-wrap"
+        tabindex="0"
+        role="region"
+        aria-label="Tabela comparativa de votos, role para ver todas as colunas"
+      >
+        <table id="vote-table">
+          <caption class="sr-only">
+            Votos dos dois candidatos nos dois turnos e diferença em votos absolutos
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">
+                Município ou localidade
+              </th>
+              <th scope="colgroup" colspan="3" class="vote-lula">
+                Lula
+              </th>
+              <th scope="colgroup" colspan="3" class="vote-flavio">
+                Flávio Bolsonaro
+              </th>
+            </tr>
+            <tr>
+              <th scope="col">1º turno</th>
+              <th scope="col">2º turno</th>
+              <th scope="col">Diferença</th>
+              <th scope="col">1º turno</th>
+              <th scope="col">2º turno</th>
+              <th scope="col">Diferença</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="vote-empty" class="note" hidden>
+        Nenhuma localidade corresponde a estes filtros. Altere a busca ou a situação.
+      </p>
+      <nav class="vote-pagination" aria-label="Páginas da comparação">
+        <button id="vote-prev" type="button" disabled>
+          Anterior
+        </button>
+        <span id="vote-page" class="note"></span>
+        <button id="vote-next" type="button" disabled>
+          Próxima
+        </button>
+      </nav>
+    </section>
+
+    <section class="vote-method" aria-labelledby="vote-method-title">
+      <h2 id="vote-method-title">Como ler a diferença</h2>
+      <p>
+        A diferença é o número de votos válidos do candidato no segundo turno menos o seu total no
+        primeiro, somando todas as zonas de cada município. Um valor positivo é ganho líquido;
+        negativo, perda líquida. Dados ausentes aparecem como “—”.
+      </p>
+      <p>
+        Isso compara totais de cada cidade. Não identifica em quem cada eleitor votou nem de onde
+        vieram os votos novos. O exterior tem localidades de votação, identificadas pelo TSE como
+        ZZ.
+      </p>
+      <p>
+        A tabela parte do arquivo consolidado de votação por partido e município do TSE. Para
+        presidente, os votos nominais válidos do partido correspondem aos do candidato. As somas dos
+        dois candidatos e de todos os votos válidos foram conferidas com a API nacional nos dois
+        turnos.
+      </p>
+      <p>
+        Os dados apresentados foram armazenados a partir do arquivo consolidado do TSE. As páginas e
+        os filtros funcionam sem consultar a API do TSE. Os links de fonte abrem os arquivos
+        oficiais somente quando você os acessa.
+      </p>
+      <a
+        id="vote-archive-source"
+        href="https://dadosabertos.tse.jus.br/dataset/resultados-2026"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Arquivo consolidado do TSE
+      </a>
+    </section>
+    <noscript>
+      <p>Ative o JavaScript para consultar e filtrar a comparação de votos.</p>
+    </noscript>
+  </div>
+</Base>
+
+<script>
+  import { startVoteComparison } from '../../live/vote-comparison'
+  startVoteComparison()
+</script>

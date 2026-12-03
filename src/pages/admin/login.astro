@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro'
+import '../../styles/vote-comparison.css'
+import {
+  COOKIE_NAME,
+  SESSION_SECONDS,
+  correctPassword,
+  loginLimiter,
+  newSession,
+  readPassword,
+  safeNext,
+  validSession,
+} from '../../server/admin-auth'
+import { getAdminConfig } from '../../server/admin-config'
+const config = getAdminConfig()!
+const target = safeNext(Astro.url.searchParams.get('next'), config)
+if (await validSession(Astro.cookies.get(COOKIE_NAME)?.value, config))
+  return Astro.redirect(target, 303)
+let message = ''
+if (Astro.request.method === 'POST') {
+  // One account: a shared limit also prevents bypass through forged forwarding headers.
+  const address = 'admin-login'
+  const wait = loginLimiter.retryAfter(address)
+  const length = Number(Astro.request.headers.get('content-length') ?? 0)
+  if (wait) {
+    Astro.response.status = 429
+    Astro.response.headers.set('Retry-After', String(wait))
+    message = 'Muitas tentativas. Aguarde 15 minutos antes de tentar novamente.'
+  } else if (length > 8192) {
+    Astro.response.status = 413
+    message = 'A solicitação excedeu o tamanho permitido.'
+  } else {
+    const password = await readPassword(Astro.request).catch(() => null)
+    if (
+      typeof password === 'string' &&
+      password.length <= 1024 &&
+      correctPassword(password, config)
+    ) {
+      loginLimiter.clear(address)
+      Astro.cookies.set(COOKIE_NAME, await newSession(config), {
+        httpOnly: true,
+        secure: config.secure,
+        sameSite: 'strict',
+        path: '/admin',
+        maxAge: SESSION_SECONDS,
+      })
+      return Astro.redirect(target, 303)
+    }
+    loginLimiter.fail(address)
+    Astro.response.status = 401
+    message = 'Senha incorreta. Tente novamente.'
+  }
+}
+---
+
+<Base
+  title="Entrar · Administração"
+  description="Acesso restrito ao painel de comparação eleitoral."
+  current="login"
+>
+  <section class="vote-comparison admin-login">
+    <h1 class="page-title">Entrar no painel</h1>
+    <p>Compare os turnos, explore municípios e estados e confira os arquivos do TSE.</p>
+    <form
+      method="post"
+      class="vote-filters"
+      action={`/admin/login/?next=${encodeURIComponent(target)}`}
+    >
+      <label for="admin-password">
+        Senha de acesso
+        <input
+          id="admin-password"
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          required
+          maxlength="1024"
+          autofocus
+        />
+      </label>
+      {message && <p role="alert">{message}</p>}
+      <button type="submit">Entrar</button>
+    </form>
+    <a href="/">Voltar à análise pública</a>
+  </section>
+</Base>
+<style>
+  .admin-login {
+    max-width: 30rem;
+    margin-inline: auto;
+    gap: 1rem;
+    width: 100%;
+  }
+  .admin-login form {
+    grid-template-columns: 1fr;
+  }
+  .admin-login p {
+    margin: 0;
+  }
+</style>

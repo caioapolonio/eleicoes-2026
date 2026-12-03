@@ -1,20 +1,19 @@
 ---
+import provenance from '../../data/analysis/provenance.json'
 interface Props {
-  live?: boolean
+  round?: 1 | 2
 }
-const { live = false } = Astro.props
+const { round = 1 } = Astro.props
 const sources = [
   {
     name: 'TSE — Portal de Dados Abertos, Resultados 2026',
     href: 'https://dadosabertos.tse.jus.br/dataset/resultados-2026',
-    detail:
-      'Votação por partido por município e zona (para presidente, o número do partido é o do candidato) e detalhe da apuração por município e zona: eleitores aptos, comparecimento, brancos e nulos. Arquivos gerados em 18/10/2026.',
+    detail: `Votação por partido por município e zona (para presidente, o número do partido é o do candidato). Arquivos do ${round}º turno, gerados em ${provenance.archiveGenerated.join(', ')} (Brasília).`,
   },
   {
     name: 'TSE — Divulgação de resultados',
     href: 'https://resultados.tse.jus.br/',
-    detail:
-      'Total nacional oficial do 1º turno, usado para conferir as somas, e a tabela de municípios que liga o código do TSE ao código do IBGE.',
+    detail: `Total nacional oficial do ${round}º turno, usado para conferir as somas, e a tabela de municípios que liga o código do TSE ao código do IBGE.`,
   },
   {
     name: 'IBGE — Censo Demográfico 2022, tabela 10295',
@@ -45,71 +44,45 @@ const sources = [
 ---
 
 <footer class="footer" id="fontes">
-  {live ? (
-    <>
-      <div class="block">
-        <h2>Dados oficiais, consulta automática</h2>
-        <p>
-          Resultados do TSE para o segundo turno de 25/10/2026, consultados diretamente nos arquivos
-          públicos de divulgação. Cada resultado informa a data e a hora de geração do arquivo, no
-          horário de Brasília. O total nacional inclui os votos do exterior.
-        </p>
-        <a
-          href="https://www.tse.jus.br/eleicoes/informacoes-tecnicas-sobre-a-divulgacao-de-resultados"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Documentação técnica do TSE
-        </a>
-      </div>
-      <div class="block">
-        <h2>Como acompanhar</h2>
-        <p>
-          Novas consultas a cada 30 segundos após o ciclo anterior, enquanto a aba estiver visível.
-          Em caso de falha, o painel mantém os últimos dados recebidos e sinaliza a interrupção. As
-          cores indicam a liderança parcial; somente o TSE informa o eleito.
-        </p>
-        <p>A malha geográfica vem do IBGE. Não há projeção ou estimativa de votos neste painel.</p>
-      </div>
-    </>
-  ) : (
-    <>
-      <div class="block">
-        <h2>Fontes dos dados</h2>
-        <ul class="sources">
-          {sources.map((source) => (
-            <li>
-              <a href={source.href} target="_blank" rel="noopener noreferrer">
-                {source.name}
-              </a>
-              <span>{source.detail}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div class="block">
-        <h2>Como foi feito</h2>
-        <ul class="method">
-          <li>
-            Votos somados por município a partir das zonas eleitorais. Votos do exterior ficam de
-            fora, então os percentuais nacionais diferem do oficial na segunda casa decimal.
-          </li>
-          <li>
-            Cada município pesa pelo número de votos válidos nas faixas, correlações e regressões; a
-            renda entra em escala logarítmica.
-          </li>
-          <li>
-            Boa Esperança do Norte (MT) foi criado depois do Censo 2022 e fica fora das análises de
-            perfil e do mapa.
-          </li>
-          <li>
-            São relações entre municípios, não entre eleitores, e não dizem como cada pessoa votou.
-            O perfil é de 2022 e o voto, de 2026.
-          </li>
-        </ul>
-      </div>
-    </>
-  )}
+  <div class="block">
+    <h2>Fontes dos dados</h2>
+    <ul class="sources">
+      {sources.map((source) => (
+        <li>
+          <a href={source.href} target="_blank" rel="noopener noreferrer">
+            {source.name}
+          </a>
+          <span>{source.detail}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="block">
+    <h2>Metodologia e limites</h2>
+    <p>
+      Dados consolidados, armazenados no site. A navegação não consulta automaticamente a API do
+      TSE.
+    </p>
+    <ul class="method">
+      <li>
+        Votos somados por município a partir das zonas eleitorais. O exterior não possui indicadores
+        municipais do Censo e fica fora destes cruzamentos. Por isso, os percentuais deste recorte
+        podem diferir do total oficial que inclui o exterior.
+      </li>
+      <li>
+        Cada município pesa pelo número de votos válidos nas faixas, correlações e regressões; a
+        renda entra em escala logarítmica.
+      </li>
+      <li>
+        Boa Esperança do Norte (MT) foi criado depois do Censo 2022 e fica fora das análises de
+        perfil e do mapa.
+      </li>
+      <li>
+        As associações são calculadas entre municípios e não permitem identificar o voto individual
+        ou estabelecer causalidade. O perfil é de 2022 e o voto, de 2026.
+      </li>
+    </ul>
+  </div>
 </footer>
 
 <style>
