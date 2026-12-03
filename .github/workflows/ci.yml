@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - run: python -m py_compile build_dataset.py analyze.py
+      - run: python -m py_compile build_dataset.py analyze.py scripts/build-round-votes.py scripts/build-second-analysis.py
 
   image:
     name: Production image and browser tests
@@ -57,8 +57,13 @@ jobs:
           printf 'services:\n  app: {image: example}\n' > docker-compose.yaml
       - name: Build the same image used by Coolify
         run: docker build -t eleicoes-2026:ci .
-      - name: Start production nginx
-        run: docker run -d --name eleicoes-ci -p 127.0.0.1:8080:80 eleicoes-2026:ci
+      - name: Start production server with test-only admin credentials
+        run: >-
+          docker run -d --name eleicoes-ci -p 127.0.0.1:8080:80
+          -e ADMIN_PASSWORD=test-only-admin-password-2026
+          -e ADMIN_SESSION_SECRET=test-only-session-secret-not-for-production-2026-abcdefghijklmnopqrstuvwxyz
+          -e ADMIN_ORIGIN=http://127.0.0.1:8080
+          eleicoes-2026:ci
       - name: Check routes, bundles, map data and caching
         run: node scripts/check-deployment.mjs http://127.0.0.1:8080
       - name: Exercise the dashboard on desktop and mobile

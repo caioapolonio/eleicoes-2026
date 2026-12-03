@@ -1,8 +1,12 @@
 ---
 import { REGIONS, regionColor } from '../lib/data'
+interface Props {
+  dataUrl?: string
+}
+const { dataUrl = 'data/municipios.json' } = Astro.props
 ---
 
-<div class="card explorer" id="municipios">
+<div class="card explorer" id="municipios" data-url={dataUrl}>
   <div class="explorer-head">
     <div class="explorer-title">
       <h3>Renda per capita × margem de Flávio sobre Lula</h3>
@@ -53,6 +57,11 @@ import { REGIONS, regionColor } from '../lib/data'
   </div>
 
   <div id="panel-map" role="tabpanel" aria-labelledby="tab-map" class="panel" hidden>
+    <p class="note">
+      A escala da margem é simétrica em torno de zero e limitada pelo percentil 98 das margens
+      absolutas. Na renda, as cores são limitadas aos percentis 2 e 98. Os detalhes de cada
+      município mantêm os valores completos.
+    </p>
     <div class="map-controls">
       <div class="segmented small" role="group" aria-label="O que pintar no mapa">
         <button type="button" aria-pressed="true" data-metric="margem">
@@ -97,7 +106,7 @@ import { REGIONS, regionColor } from '../lib/data'
     box.replaceChildren(el('p', 'note', 'Não foi possível carregar os dados dos municípios.'))
   }
 
-  const rows = getJson<MunicipalityRow[]>('data/municipios.json')
+  const rows = getJson<MunicipalityRow[]>(root.dataset.url!)
 
   rows
     .then((data) => {

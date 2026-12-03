@@ -11,7 +11,7 @@ for (let attempt = 0; attempt < 20; attempt++) {
       break
     }
   } catch {
-    /* nginx may still be starting */
+    /* The application server may still be starting. */
   }
   await setTimeout(500)
 }
@@ -20,11 +20,15 @@ assert.ok(ready, `Deployment did not become ready: ${base}`)
 const assets = new Set()
 for (const path of ['/', '/segundo-turno/']) {
   const response = await fetch(new URL(path, base))
-  assert.equal(response.status, 200, `${path} should be served by nginx`)
+  assert.equal(response.status, 200, `${path} should be served`)
   assert.match(response.headers.get('content-type') ?? '', /text\/html/)
   const html = await response.text()
   assert.match(html, /<html\b[^>]*\blang="pt-BR"(?:\s|>)/)
-  if (path === '/segundo-turno/') assert.match(html, /id="live-dashboard"/)
+  assert.match(html, /id="public-analysis"/)
+  assert.ok(
+    !html.includes('id="live-dashboard"') && !html.includes('id="vote-comparison"'),
+    'Public pages must contain only the IBGE analysis',
+  )
   for (const match of html.matchAll(/(?:src|href)="(\/_astro\/[^"?#]+)[^" ]*"/g))
     assets.add(match[1])
 }
@@ -38,13 +42,25 @@ for (const path of assets) {
     `Missing asset cache: ${path}`,
   )
 }
-for (const path of ['/data/municipios.json', '/data/municipios.topo.json']) {
+for (const path of [
+  '/data/municipios.json',
+  '/data/municipios-2t.json',
+  '/data/municipios.topo.json',
+]) {
   const response = await fetch(new URL(path, base))
   assert.equal(response.status, 200, `Missing map data: ${path}`)
   assert.ok(await response.json(), `Invalid JSON: ${path}`)
 }
 const missing = await fetch(new URL('/this-route-does-not-exist/', base))
 assert.equal(missing.status, 404, 'Unknown routes must not return a successful fallback')
+const admin = await fetch(new URL('/admin/', base), { redirect: 'manual' })
+assert.equal(admin.status, 302, 'Admin must require a login')
+assert.match(admin.headers.get('location') ?? '', /^\/admin\/login\//)
+assert.match(admin.headers.get('cache-control') ?? '', /no-store/)
+const privateData = await fetch(new URL('/admin/data/votes.json', base))
+assert.equal(privateData.status, 401, 'Private data must require a valid session')
+const oldData = await fetch(new URL('/data/comparacao-turnos.json', base))
+assert.equal(oldData.status, 404, 'The old public comparison data must be absent')
 console.log(
-  `Deployment checks passed: both pages, ${assets.size} production assets, map data and 404.`,
+  `Deployment checks passed: both public analyses, ${assets.size} production assets, map data, admin protection and 404.`,
 )

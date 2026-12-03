@@ -1,0 +1,256 @@
+---
+import Base from '../layouts/Base.astro'
+import CorrelationTable from './CorrelationTable.astro'
+import MunicipalExplorer from './MunicipalExplorer.astro'
+import { CANDIDATES } from '../lib/data'
+import { firstAnalysis, secondAnalysis } from '../lib/analysis-datasets'
+interface Props {
+  round: 1 | 2
+}
+const { round } = Astro.props
+const analysis = round === 1 ? firstAnalysis : secondAnalysis
+const { summary, correlations } = analysis
+import { fmt } from '../lib/format'
+
+const tiles = [
+  {
+    candidate: CANDIDATES[0],
+    label: 'Flávio Bolsonaro',
+    value: fmt.pct(summary.pct_flavio),
+    note: 'dos votos válidos, sem o exterior',
+  },
+  {
+    candidate: CANDIDATES[1],
+    label: 'Lula',
+    value: fmt.pct(summary.pct_lula),
+    note: 'dos votos válidos, sem o exterior',
+  },
+  {
+    candidate: CANDIDATES[0],
+    label: 'Municípios vencidos por Flávio',
+    value: fmt.int(summary.vitorias_flavio),
+    note: `de ${fmt.int(summary.municipios)} municípios`,
+  },
+  {
+    candidate: CANDIDATES[1],
+    label: 'Municípios vencidos por Lula',
+    value: fmt.int(summary.vitorias_lula),
+    note: `de ${fmt.int(summary.municipios)} municípios`,
+  },
+]
+
+const bandCards = [
+  {
+    chart: 'band-renda',
+    title: 'Renda domiciliar per capita',
+    note: 'Média mensal do município, Censo 2022.',
+  },
+  {
+    chart: 'band-pretos_pardos',
+    title: 'Pretos e pardos na população',
+    note: 'Percentual dos moradores, Censo 2022.',
+  },
+  {
+    chart: 'band-alfabetizacao',
+    title: 'Alfabetização',
+    note: 'Pessoas de 15 anos ou mais que sabem ler e escrever, Censo 2022.',
+  },
+]
+
+const description = `Análise descritiva do ${round}º turno presidencial de 2026 por município, com resultados consolidados do TSE e indicadores de renda, cor ou raça e alfabetização do IBGE.`
+---
+
+<Base
+  title={`${round}º turno 2026 por município`}
+  description={description}
+  current={round === 1 ? 'primeiro' : 'segundo'}
+>
+  <div id="public-analysis" data-round={round}>
+    <script
+      id="analysis-data"
+      type="application/json"
+      set:html={JSON.stringify(analysis).replace(/</g, '\u003c')}
+    />
+    <header class="hero" id="topo">
+      <p class="eyebrow">
+        Eleição presidencial · {round}º turno · {round === 1 ? '4' : '25'} de outubro de 2026
+      </p>
+      <h1 class="page-title">{round}º turno 2026 por município</h1>
+      <p class="takeaway">
+        Resultados consolidados do TSE, apresentados por município e região, em conjunto com
+        indicadores de renda, cor ou raça e alfabetização do Censo 2022 do IBGE. Os gráficos
+        descrevem associações entre municípios.
+      </p>
+      <p class="note">Eleição encerrada · Base consolidada · Análise descritiva</p>
+      <p class="note">
+        Recorte dos dois candidatos que disputaram o segundo turno. No primeiro turno, os
+        percentuais usam todos os votos válidos, incluindo os dos demais candidatos.
+      </p>
+    </header>
+
+    <section class="tiles" aria-label="Resumo nacional">
+      {tiles.map((tile) => (
+        <div class="card tile">
+          <div class="tile-label">
+            <span class="swatch" style={`background: ${tile.candidate.color}`} />
+            {tile.label}
+          </div>
+          <div class="tile-value">{tile.value}</div>
+          <p class="note">{tile.note}</p>
+        </div>
+      ))}
+    </section>
+    {summary.municipios > summary.vitorias_flavio + summary.vitorias_lula && (
+      <p class="note">
+        {summary.municipios - summary.vitorias_flavio - summary.vitorias_lula} município(s) com
+        empate entre os dois candidatos, contabilizado(s) separadamente das vitórias.
+      </p>
+    )}
+
+    <section class="section" id="onde">
+      <h2>Distribuição dos votos por região e estado</h2>
+      <p>
+        Compare o voto por região e a margem entre os dois candidatos em cada estado. Os totais
+        regionais consideram todos os votos válidos do turno.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Votos válidos por região</h3>
+          <p class="note">Percentual dos votos válidos para presidente, sem o exterior.</p>
+          <div class="legend">
+            {CANDIDATES.map((c) => (
+              <span>
+                <span class="swatch" style={`background: ${c.color}`} />
+                {c.name}
+              </span>
+            ))}
+          </div>
+          <div class="chart loading" data-chart="regions"></div>
+        </div>
+        <div class="card">
+          <h3>Margem por estado</h3>
+          <p class="note">Percentual de Flávio menos o de Lula, em pontos percentuais.</p>
+          <div class="chart loading" data-chart="states"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="perfil">
+      <h2>Voto e perfil do município</h2>
+      <p>
+        Veja como o percentual de cada candidato varia com renda, composição racial e alfabetização.
+        Cada curva junta os municípios em dez faixas com cerca de um décimo dos votos válidos cada;
+        o ponto fica na mediana da faixa.
+      </p>
+      <div class="legend">
+        {CANDIDATES.map((c) => (
+          <span>
+            <span class="swatch" style={`background: ${c.color}`} />
+            {c.name}
+          </span>
+        ))}
+      </div>
+      <div class="grid-3">
+        {bandCards.map((card) => (
+          <div class="card">
+            <h3>{card.title}</h3>
+            <p class="note">{card.note}</p>
+            <div class="chart loading" data-chart={card.chart} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" id="dentro-das-regioes">
+      <h2>Dentro de cada região</h2>
+      <p>
+        A relação observada no país pode mudar dentro de cada região. Compare as correlações
+        nacionais e regionais, ponderadas pela quantidade de votos válidos.
+      </p>
+      <div class="card">
+        <h3>Correlação com o voto de cada candidato</h3>
+        <p class="note">
+          Correlação de Pearson entre municípios, ponderada por votos válidos, com a renda em escala
+          logarítmica. Perto de zero, sem relação; perto de 1 ou −1, relação forte.
+        </p>
+        <CorrelationTable rows={correlations} />
+      </div>
+    </section>
+
+    <section class="section" id="municipio-a-municipio">
+      <h2>Renda e margem, município a município</h2>
+      <p>
+        Cada ponto é um município. Acima da linha, Flávio teve mais votos; abaixo, Lula. No mapa,
+        compare a margem eleitoral com a renda per capita do Censo 2022.
+      </p>
+      <MunicipalExplorer
+        dataUrl={round === 1 ? 'data/municipios.json' : 'data/municipios-2t.json'}
+      />
+    </section>
+
+    <section class="section" id="explica">
+      <h2>Ajuste estatístico dos modelos</h2>
+      <p>
+        O R² resume o ajuste de regressões lineares aos percentuais municipais de cada candidato,
+        com ponderação por votos válidos. Os modelos são descritivos, estimados nos mesmos dados
+        apresentados nesta página.
+      </p>
+      <div class="card">
+        <h3>Coeficiente de determinação (R²)</h3>
+        <p class="note">
+          Valores mais próximos de 100% indicam maior ajuste aos dados observados. Este cálculo não
+          mede causalidade nem avalia previsões para outras eleições.
+        </p>
+        <div class="legend">
+          {CANDIDATES.map((c) => (
+            <span>
+              <span class="swatch" style={`background: ${c.color}`} />
+              {c.name}
+            </span>
+          ))}
+        </div>
+        <div class="chart loading" data-chart="models"></div>
+      </div>
+    </section>
+
+    <script>
+      import { startAnalysis } from '../live/analysis'
+      startAnalysis()
+    </script>
+  </div>
+</Base>
+
+<style>
+  #public-analysis {
+    display: grid;
+    gap: var(--gap-xl);
+    min-width: 0;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--gap-md);
+    margin-top: calc(var(--gap-xl) * -0.5);
+  }
+
+  .tile-label {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-xs);
+    font-size: var(--text-caption);
+    color: var(--fg-muted);
+  }
+
+  .tile-value {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+    line-height: 1.05;
+  }
+
+  @media (max-width: 30rem) {
+    .tile {
+      padding: var(--gap-md);
+    }
+  }
+</style>

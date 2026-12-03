@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { testPassword, testSecret } from './tests/e2e/admin-helpers'
 
 const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:4173'
 const channel = process.env.PLAYWRIGHT_CHANNEL
@@ -32,5 +33,10 @@ export default defineConfig({
         reuseExistingServer: false,
         timeout: 30_000,
         gracefulShutdown: { signal: 'SIGTERM', timeout: 3_000 },
+        env: {
+          ADMIN_PASSWORD: testPassword,
+          ADMIN_SESSION_SECRET: testSecret,
+          ADMIN_ORIGIN: baseURL,
+        },
       },
 })
